@@ -1,7 +1,7 @@
 {
   "updates": [
     {
-      "version": null,
+      "version": "0.1.54",
       "date": "2026-12-01",
       "items": [
         { "kind": "new", "title": "Keep replies up", "text": "Switch it on under Speaking and my replies stay until you close them. Thanks franell0!" },
