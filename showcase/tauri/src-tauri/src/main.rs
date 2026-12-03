@@ -114,6 +114,17 @@ fn to_overlays(app: &AppHandle, msg: &Value) {
     } else if starts_interaction(msg) {
         follow_cursor(app);
     }
+    #[cfg(target_os = "windows")]
+    if starts_interaction(msg) {
+        let app2 = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            for (label, w) in app2.webview_windows() {
+                if is_overlay(&label) {
+                    keep_on_top(&w, true);
+                }
+            }
+        });
+    }
     if shows_answer(msg) {
         to_voice(app, &json!({ "cmd": "handoff" }));
     }
@@ -271,6 +282,28 @@ fn exclude_from_capture(w: &WebviewWindow) {
     if let Ok(h) = w.hwnd() {
         unsafe { SetWindowDisplayAffinity(h.0 as isize, 0x11) };
     }
+}
+
+/// Puts an overlay back at the top of the always-on-top windows (`force`), or only if it lost always-on-top. After
+/// sleep or a screen change Windows can leave it under other windows, and Show Roamies then did nothing (#202).
+#[cfg(target_os = "windows")]
+fn keep_on_top(w: &WebviewWindow, force: bool) -> bool {
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetWindowLongW(hwnd: isize, index: i32) -> i32;
+        fn SetWindowPos(hwnd: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+    }
+    const GWL_EXSTYLE: i32 = -20;
+    const WS_EX_TOPMOST: i32 = 0x8;
+    const HWND_TOPMOST: isize = -1;
+    // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+    const FLAGS: u32 = 0x1 | 0x2 | 0x10;
+    let Ok(h) = w.hwnd() else { return false };
+    let h = h.0 as isize;
+    if !force && unsafe { GetWindowLongW(h, GWL_EXSTYLE) } & WS_EX_TOPMOST != 0 {
+        return false;
+    }
+    unsafe { SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, FLAGS) != 0 }
 }
 
 /// Cursor entered or left something clickable: flip click-through.
@@ -1680,6 +1713,12 @@ fn watch_screens(app: AppHandle) {
             #[cfg(target_os = "macos")]
             if refresh_screen_notches() {
                 to_sidecar(&app2, &json!({ "type": "notch_screen", "on": HAS_NOTCH.load(Ordering::SeqCst) }));
+            }
+            #[cfg(target_os = "windows")]
+            for (label, w) in app2.webview_windows() {
+                if is_overlay(&label) && keep_on_top(&w, false) {
+                    eprintln!("[overlays] {label} had lost always-on-top; put it back");
+                }
             }
             let Ok(monitors) = app2.available_monitors() else { return };
             let now = screens(&monitors);
