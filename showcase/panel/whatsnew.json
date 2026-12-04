@@ -1,6 +1,17 @@
 {
   "updates": [
     {
+      "version": null,
+      "date": "2026-12-05",
+      "items": [
+        { "kind": "new", "title": "Rate my replies anywhere", "text": "Was this right? now shows under my replies by the cursor too, not just in the capsule." },
+        { "kind": "improved", "title": "Tidier capsule and notch", "text": "Long statuses end in … instead of stretching me wide, and errors show in coral." },
+        { "kind": "improved", "title": "Clearer Allow buttons", "text": "Y and N now sit inside the Allow buttons, and the card has no empty gap under them." },
+        { "kind": "improved", "title": "A neater panel", "text": "Quit moved to the bottom of the sidebar, Remove buttons stay quiet, picks are clearer." },
+        { "kind": "improved", "title": "A tidier menu bar menu", "text": "Asking comes first, Stop only shows while I'm working, and updates read clearer." }
+      ]
+    },
+    {
       "version": "0.1.56",
       "date": "2026-12-04",
       "items": [

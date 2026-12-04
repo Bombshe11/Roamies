@@ -50,6 +50,7 @@ import { JOB_KINDS, findModelByName, findModelMention, hybridOn, isChitchat, job
 import { becauseOf, createLimits, firstFree, isQuota, limitFrom, untilWords } from './limits.mjs';
 import { SLOTS, isSetting, resolveEffort } from './effort.mjs';
 import { pickNotch } from './notch.mjs';
+import { menuItems } from './traymenu.mjs';
 import { DEFAULT_VOICE, FISH_CHOICES, FISH_LONG_AFTERS, fishVoiceId } from './fish.mjs';
 import { GEMINI_CHOICES, GEMINI_DEFAULT_VOICE, GEMINI_LOOK_VOICES, GEMINI_MODEL, GEMINI_VOICES } from './gemini.mjs';
 import { createSecrets, retryLoad, runInput } from './secrets.mjs';
@@ -2313,23 +2314,12 @@ async function saveDiagnostics() {
 }
 
 // The right-click menu: the basics. Everything else (memory, model, settings, updates) is in the panel.
+// Grouped by what you'd open it for: asking first, then the panel and the update, then housekeeping at the bottom.
 function menu() {
-  const current = getModel(config.model);
-  const status = busy ? `${lookName()} is working…` : loggingIn ? `Signing in to ${PROVIDER_LABELS[loggingIn]}…` : current ? `${current.name} · ${PROVIDER_LABELS[config.provider] ?? config.provider}` : 'Not signed in';
-  const items = [
-    { id: 'status', label: status, enabled: false },
-    { sep: true },
-    { id: 'panel', label: 'Open Panel…' },
-    { id: 'show', label: `Show ${lookName()}`, ...(HOTKEYS_OK ? { accel: keys().summon } : {}) },
-    { id: 'ask', label: `Ask ${lookName()}…`, enabled: !busy },
-    ...(SNAP_OK ? [{ id: 'snap', label: 'Ask About an Area…', accel: keys().snap }] : []),
-    { id: 'stop', label: 'Stop', enabled: busy },
-    { id: 'diagnostics', label: 'Save Diagnostics…', enabled: !diagnosing },
-    ...(update.available ? [{ sep: true }, { id: 'install_update', label: update.page ? `Get Roamies ${update.available}…` : update.installing ? `Installing ${update.available}…` : `Install Update ${update.available} and Restart`, enabled: !update.installing }] : []),
-    { sep: true },
-    { id: 'quit', label: 'Quit Roamies' },
-  ];
-  send({ type: 'menu', items });
+  send({ type: 'menu', items: menuItems({
+    look: lookName(), busy, loggingIn: loggingIn ? PROVIDER_LABELS[loggingIn] : null, model: getModel(config.model)?.name ?? null,
+    snap: SNAP_OK, keys: HOTKEYS_OK ? keys() : null, update, diagnosing, mac: process.platform === 'darwin',
+  }) });
   panel();
 }
 
