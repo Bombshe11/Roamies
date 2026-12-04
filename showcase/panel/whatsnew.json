@@ -1,6 +1,16 @@
 {
   "updates": [
     {
+      "version": "0.1.56",
+      "date": "2026-12-04",
+      "items": [
+        { "kind": "new", "title": "Cheaper long replies", "text": "Under Speaking, long Fish replies can end in S2.1 Pro to cost less. Thanks Patuxent78!" },
+        { "kind": "fixed", "title": "Video stays on when you drag me", "text": "On Windows, moving me no longer blacks out video calls. Thanks FunisWokodeneer!" },
+        { "kind": "fixed", "title": "See all your reminders", "text": "Click +N more on the reminders list to see the rest. Thanks Dhairya-Purbia!" },
+        { "kind": "fixed", "title": "Nudges wait their turn", "text": "Focus nudges wait until I've finished talking. Thanks Dhairya-Purbia!" }
+      ]
+    },
+    {
       "version": "0.1.55",
       "date": "2026-12-03",
       "items": [
