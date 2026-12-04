@@ -1,7 +1,7 @@
 {
   "updates": [
     {
-      "version": null,
+      "version": "0.1.57",
       "date": "2026-12-05",
       "items": [
         { "kind": "new", "title": "Rate my replies anywhere", "text": "Was this right? now shows under my replies by the cursor too, not just in the capsule." },
