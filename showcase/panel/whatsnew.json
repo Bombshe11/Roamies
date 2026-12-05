@@ -1,7 +1,7 @@
 {
   "updates": [
     {
-      "version": null,
+      "version": "0.1.58",
       "date": "2026-12-05",
       "items": [
         { "kind": "fixed", "title": "Fewer E20s on Nemotron", "text": "Messy app steps from some models caused E20. I read them now. Thanks FunisWokodeneer!" },
