@@ -1,6 +1,14 @@
 {
   "updates": [
     {
+      "version": null,
+      "date": "2026-12-05",
+      "items": [
+        { "kind": "fixed", "title": "Fewer E20s on Nemotron", "text": "Messy app steps from some models caused E20. I read them now. Thanks FunisWokodeneer!" },
+        { "kind": "improved", "title": "A clearer error for shaky models", "text": "When a model keeps using my tools wrong, I say so and point you to another model." }
+      ]
+    },
+    {
       "version": "0.1.57",
       "date": "2026-12-05",
       "items": [
