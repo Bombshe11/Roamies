@@ -1,6 +1,14 @@
 {
   "updates": [
     {
+      "version": null,
+      "date": "2026-12-06",
+      "items": [
+        { "kind": "improved", "title": "Much faster web searches", "text": "A search used to take me about 12 seconds. Now it's usually under one." },
+        { "kind": "improved", "title": "Several lookups at once", "text": "With Sign in with Claude, I now look things up side by side instead of one by one." }
+      ]
+    },
+    {
       "version": "0.1.58",
       "date": "2026-12-05",
       "items": [

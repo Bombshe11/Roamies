@@ -277,6 +277,40 @@ export function sideSearchFor(route) {
   if (route?.apiKey) return (req) => runSideWebSearch(req, { apiKey: route.apiKey, ...(route.baseUrl ? { baseUrl: route.baseUrl } : {}) });
   return null;
 }
+// web_search, fastest first: the keyless engines answer in under a second, the side search in 10–15 s (a whole Haiku
+// turn, on Claude Code its own process). The side search starts only when the engines come back empty, or as a backup
+// once they've taken hedgeMs; the first answer with results wins and the other is stopped.
+export const SEARCH_HEDGE_MS = 2500;
+const searchHits = (r) => /^\d+\. \[/m.test(typeof r === 'string' ? r : String(r?.content ?? ''));
+export function fastWebSearch(engines, side, hedgeMs = SEARCH_HEDGE_MS) {
+  return {
+    ...engines,
+    async execute(args, context = {}) {
+      const own = new AbortController(), stop = () => own.abort();
+      context.signal?.addEventListener('abort', stop, { once: true });
+      const ctx = { ...context, signal: own.signal };
+      const good = (p) => p.then((r) => (searchHits(r) ? r : Promise.reject(r)));
+      try {
+        const fromEngines = engines.execute(args, ctx);
+        let timer;
+        const early = await Promise.race([fromEngines.catch(() => null), new Promise((r) => { timer = setTimeout(r, hedgeMs); })]);
+        clearTimeout(timer);
+        if (searchHits(early)) return early;
+        const fromSide = side.execute(args, ctx);
+        fromSide.catch(() => {});
+        try { return await Promise.any([good(fromEngines), good(fromSide)]); } catch {}
+        context.signal?.throwIfAborted();
+        // Nothing found either way: the engines' own words for it ("No search results found for …").
+        return await fromEngines;
+      } finally {
+        context.signal?.removeEventListener('abort', stop);
+        own.abort();
+      }
+    },
+  };
+}
+// The side search alone: every engine host is refused, so with no side route it answers "no results" at once.
+const NO_ENGINES = () => ({ mode: 'allowlist', allow: [] });
 // Every request and redirect hop of web_fetch goes through safety.mjs, by name and by the addresses it resolves to.
 export const guardFetch = async (url) => { const v = await checkFetch(url); return v.level === BLOCK ? `Blocked for safety: ${v.reason}` : null; };
 
@@ -1103,10 +1137,10 @@ A drawing stays until it's cleared, the window changes or the next one replaces 
       },
     },
     // GG Coder's own web tools: search with a side search or keyless engines, pages as Markdown with offset to read on.
-    createWebSearchTool(undefined, async (req) => {
+    fastWebSearch(createWebSearchTool(), createWebSearchTool(NO_ENGINES, async (req) => {
       const side = sideSearchFor(await Promise.resolve().then(sideSearch).catch(() => null));
       return side ? side(req) : null;
-    }),
+    })),
     createWebFetchTool(undefined, { guardUrl: guardFetch }),
     {
       name: 'open', description: 'Open a website, a file or folder, or an app by name (e.g. "Safari", "https://skool.com", "~/Documents"). Links open in the default browser; set app to open one in a particular browser or app (e.g. app "Safari" when the user says "in Safari").',
