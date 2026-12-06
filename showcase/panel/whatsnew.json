@@ -1,7 +1,7 @@
 {
   "updates": [
     {
-      "version": null,
+      "version": "0.1.59",
       "date": "2026-12-06",
       "items": [
         { "kind": "improved", "title": "Much faster web searches", "text": "A search used to take me about 12 seconds. Now it's usually under one." },
