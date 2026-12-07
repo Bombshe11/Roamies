@@ -23,11 +23,18 @@ const HOME = os.homedir();
 const ARRAYS_ONLY = { when: (p) => Array.isArray(p.value) };
 export const expand = (p) => path.resolve(String(p).replace(/^~(?=$|\/|\\)/, HOME));
 const clip = (s, n) => (s.length > n ? s.slice(0, n) + `\n…(${s.length - n} more characters)` : s);
+const sanitizeExecArgs = (args = []) => args.map((a) => {
+  const s = String(a);
+  if (/[\0\r\n]/.test(s)) throw new Error('Invalid command argument.');
+  const isPathLike = /^(~|\/|\.{1,2}(?:\/|\\)|[a-z]:[\\/])/i.test(s);
+  return isPathLike ? expand(s) : s;
+});
 // windowsHide: no console window flashing up for each command or screenshot on Windows.
 // shell: false always: arguments go to the program as they are, never through a shell.
 // onLine: called with each line of stderr as it arrives (the hands helper's live progress).
 export const run = (cmd, args, { onLine, ...opts } = {}) => new Promise((res) => {
-  const child = execFile(cmd, args, { maxBuffer: 8 << 20, timeout: 60_000, windowsHide: true, ...opts, shell: false }, (err, stdout, stderr) => res({ err, stdout: String(stdout), stderr: String(stderr) }));
+  const safeArgs = sanitizeExecArgs(args);
+  const child = execFile(cmd, safeArgs, { maxBuffer: 8 << 20, timeout: 60_000, windowsHide: true, ...opts, shell: false }, (err, stdout, stderr) => res({ err, stdout: String(stdout), stderr: String(stderr) }));
   if (!onLine || !child.stderr) return;
   let buf = '';
   child.stderr.on('data', (d) => {
